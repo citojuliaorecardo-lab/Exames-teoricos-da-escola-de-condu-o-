@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Teórico - 24 Exames & Código da Estrada</title>
+    <style>
+        :root {
+            --primary: #0f52ba;
+            --primary-dark: #09367a;
+            --success: #1f8b4c;
+            --danger: #c62828;
+            --warning: #d97706;
+            --bg: #f2f5f9;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 16px;
+        }
+        .app { max-width: 960px; margin: 0 auto; }
+        .topbar {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .topbar h1 { margin: 0; font-size: 1.35rem; color: var(--primary); }
+        .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+        .badge {
+            background: #e8f0fe;
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+            margin-bottom: 18px;
+        }
+        .exams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 12px;
+        }
+        .exam-tile {
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            background: #fff;
+        }
+        .exam-tile.free { border-color: #bbf7d0; background: #f8fff9; }
+        .exam-tile.unlocked { border-color: #bfdbfe; background: #f8fbff; }
+        .exam-tile.locked { background: #fafafa; }
+        .exam-title { font-weight: 700; font-size: 1rem; }
+        .exam-meta { font-size: 0.82rem; color: var(--muted); }
+        .status-pill {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+        .pill-free { background: #dcfce7; color: var(--success); }
+        .pill-unlocked { background: #dbeafe; color: var(--primary); }
+        .pill-locked { background: #fee2e2; color: var(--danger); }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: 0.15s;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+        .btn-warning { background: var(--warning); color: #fff; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1.5px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+        .timer { font-weight: 800; color: var(--danger); font-size: 1.15rem; }
+        .question { font-size: 1.12rem; font-weight: 700; margin-bottom: 14px; line-height: 1.45; }
+
+        .sign-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+        .sign-box img { width: 148px; height: 148px; object-fit: contain; }
+        .sign-caption { margin-top: 6px; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            text-align: left;
+            background: #fff;
+            color: var(--text);
+            border: 1.5px solid var(--border);
+            padding: 12px 14px;
+        }
+        .option-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .controls { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+        .review-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #fafafa;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+        .review-item img {
+            width: 72px; height: 72px; flex-shrink: 0;
+            border-radius: 8px; background: #fff; border: 1px solid var(--border); padding: 4px;
+        }
+        .review-item.ok { border-left: 5px solid var(--success); }
+        .review-item.err { border-left: 5px solid var(--danger); }
+
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+            display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            background: #fff; border-radius: 14px; max-width: 480px; width: 100%;
+            padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+        }
+        .modal h3 { margin: 0 0 8px; color: var(--primary); }
+        .emola-box {
+            background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px;
+            padding: 12px; margin: 12px 0; font-size: 0.92rem; line-height: 1.5;
+        }
+        input[type="text"], input[type="password"], input[type="search"] {
+            width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+            border-radius: 8px; font-size: 0.95rem; margin-top: 6px;
+        }
+        .msg-error { color: var(--danger); font-size: 0.85rem; margin-top: 6px; min-height: 18px; }
+        .msg-ok { color: var(--success); font-size: 0.88rem; margin-top: 8px; font-weight: 600; }
+
+        .code-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px; margin-top: 12px;
+        }
+        .code-article { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #fcfcfd; }
+        .code-article h4 { margin: 0 0 6px; color: var(--primary-dark); }
+        .code-article p { margin: 0; font-size: 0.9rem; line-height: 1.45; }
+
+        .admin-box {
+            background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px;
+            padding: 16px; margin-top: 12px;
+        }
+        .generated-code {
+            font-family: monospace; font-size: 1.25rem; font-weight: 800;
+            background: #e8f0fe; color: var(--primary-dark); padding: 10px 14px;
+            border-radius: 8px; display: inline-block; margin-top: 8px;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header class="topbar">
+        <div>
+            <h1>Exame Teórico — Escola de Condução</h1>
+            <p>24 exames ilustrados (3 gratuitos + 21 via e-Mola · 200 MT) e Código da Estrada no final.</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge" id="unlock-summary">3 / 24 exames livres</span>
+            <button class="btn-outline" onclick="openAdminModal()">Aprovação (Admin)</button>
+        </div>
+    </header>
+
+    <section class="card" id="lobby-view">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h2 style="margin:0; font-size:1.15rem;">Escolha um Exame (1 a 24)</h2>
+            <button class="btn-warning" onclick="openEmolaModal(null)">Desbloquear 21 Exames (200 MT)</button>
+        </div>
+        <div class="exams-grid" id="exams-grid"></div>
+    </section>
+
+    <section class="card hidden" id="quiz-view">
+        <div class="quiz-header">
+            <div><strong id="exam-label">Exame 1</strong> · <span id="question-number">Pergunta 1 de 10</span></div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <span class="timer" id="timer">20:00</span>
+                <button class="btn-outline" onclick="backToLobby()">Voltar</button>
+            </div>
+        </div>
+        <div class="question" id="question-text"></div>
+        <div class="sign-box hidden" id="sign-box">
+            <img id="sign-img" alt="Ilustração da pergunta">
+            <div class="sign-caption" id="sign-caption"></div>
+        </div>
+        <div class="options" id="options-container"></div>
+        <div class="controls">
+            <button class="btn-outline" id="prev-btn" onclick="prevQuestion()">Anterior</button>
+            <button class="btn-success" id="next-btn" onclick="nextQuestion()">Próxima</button>
+        </div>
+    </section>
+
+    <section class="card hidden" id="result-view"></section>
+
+    <section class="card" id="code-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <h2 style="margin:0; font-size:1.2rem;">Código da Estrada (Resumo de Consulta)</h2>
+                <p style="margin:4px 0 0; color:var(--muted); font-size:0.9rem;">Consulte as regras principais antes ou depois de praticar.</p>
+            </div>
+            <div style="min-width:240px; flex:1; max-width:340px;">
+                <input type="search" id="code-search" placeholder="Pesquisar regra (ex: stop, álcool, velocidade)..." oninput="renderHighwayCode()">
+            </div>
+        </div>
+        <div class="code-grid" id="code-grid"></div>
+    </section>
+</div>
+
+<!-- Modal Pagamento e-Mola (Aluno) -->
+<div class="modal-backdrop" id="emola-modal">
+    <div class="modal">
+        <h3>Desbloquear Exames 4 a 24 (200 MT)</h3>
+        <p style="margin:0; font-size:0.92rem; color:var(--muted);" id="modal-context"></p>
+        <div class="emola-box">
+            <strong>Número e-Mola:</strong> 862272703<br>
+            <strong>Titular:</strong> Escola de Condução<br>
+            <strong>Valor obrigatório:</strong> 200 MT<br>
+            <strong>Referência:</strong> EXAME24
+        </div>
+        <label style="display:block; font-size:0.9rem; font-weight:600;">Seu número de telefone (o mesmo usado na aprovação):</label>
+        <input type="text" id="student-phone" placeholder="Ex: 862272703 ou 841234567">
+
+        <label style="display:block; margin-top:10px; font-size:0.9rem; font-weight:600;">Código de aprovação enviado pelo administrador:</label>
+        <input type="text" id="unlock-code" placeholder="Ex: APR-9F3A2C">
+        <div class="msg-error" id="unlock-error"></div>
+
+        <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap; margin-top:14px;">
+            <button class="btn-outline" onclick="sendProofWhatsApp()">Enviar Comprovativo (WhatsApp)</button>
+            <div style="display:flex; gap:8px;">
+                <button class="btn-outline" onclick="closeEmolaModal()">Cancelar</button>
+                <button class="btn-primary" onclick="confirmPaymentUnlock()">Validar e Abrir</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Painel de Aprovação (Administrador) -->
+<div class="modal-backdrop" id="admin-modal">
+    <div class="modal">
+        <h3>Painel de Aprovação (Administrador)</h3>
+        <p style="margin:0; font-size:0.88rem; color:var(--muted);">
+            Confirme que os <strong>200 MT</strong> entraram no e-Mola <strong>862272703</strong> antes de gerar o código para o aluno.
+        </p>
+
+        <div id="admin-login">
+            <label style="display:block; margin-top:12px; font-size:0.9rem; font-weight:600;">PIN do Administrador:</label>
+            <input type="password" id="admin-pin" placeholder="PIN padrão: 2026">
+            <div class="msg-error" id="admin-login-error"></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+                <button class="btn-outline" onclick="closeAdminModal()">Fechar</button>
+                <button class="btn-primary" onclick="loginAdmin()">Entrar</button>
+            </div>
+        </div>
+
+        <div id="admin-panel" class="admin-box hidden">
+            <label style="display:block; font-size:0.9rem; font-weight:600;">Telefone do aluno que pagou 200 MT:</label>
+            <input type="text" id="approve-phone" placeholder="Ex: 841234567">
+            <label style="display:flex; gap:8px; align-items:center; margin-top:10px; font-size:0.88rem; cursor:pointer;">
+                <input type="checkbox" id="admin-received-check">
+                <span>Confirmo que recebi 200 MT no e-Mola 862272703.</span>
+            </label>
+            <div class="msg-error" id="admin-approve-error"></div>
+            <button class="btn-success" style="margin-top:10px; width:100%;" onclick="generateApprovalCode()">Gerar Código de Desbloqueio</button>
+            <div id="generated-code-area" class="hidden">
+                <div class="msg-ok">Código aprovado para este número:</div>
+                <div class="generated-code" id="generated-code-text"></div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+                <button class="btn-outline" onclick="closeAdminModal()">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const EMOLA_CONFIG = {
+        number: "862272703",
+        owner: "Escola de Condução",
+        price: "200 MT",
+        adminPin: "2026",                  // Altere este PIN antes de publicar
+        secretSalt: "EX24-862272703-MZ"      // Altere esta chave secreta para evitar códigos adivinhados
+    };
+
+    const FREE_EXAMS = 3;
+    const TOTAL_EXAMS = 24;
+    const STORAGE_KEY_UNLOCKED = "exame_teorico_21_desbloqueados_v2";
+    const STORAGE_KEY_SCORES = "exame_teorico_scores_v2";
+
+    function makeSvgDataUrl(innerSvg) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">${innerSvg}</svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const SIGNS = {
+        stop: { caption: "Sinal de Paragem Obrigatória (STOP)", src: makeSvgDataUrl(`<polygon points="48,14 112,14 146,48 146,112 112,146 48,146 14,112 14,48" fill="#c62828" stroke="#fff" stroke-width="5"/><text x="80" y="94" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-weight="900" font-size="38">STOP</text>`) },
+        speed60: { caption: "Limite Máximo de Velocidade (60 km/h)", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><text x="80" y="96" text-anchor="middle" fill="#111827" font-family="Arial,sans-serif" font-weight="900" font-size="48">60</text>`) },
+        belt: { caption: "Segurança Obrigatória (Cinto)", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><circle cx="72" cy="46" r="14" fill="#fff"/><path d="M44,122 Q72,74 104,122" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><line x1="38" y1="54" x2="122" y2="118" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>`) },
+        solidLine: { caption: "Marca Longitudinal Contínua", src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#374151"/><line x1="80" y1="22" x2="80" y2="138" stroke="#fff" stroke-width="10"/><line x1="36" y1="120" x2="36" y2="42" stroke="#93c5fd" stroke-width="8" stroke-linecap="round"/><polygon points="36,28 26,46 46,46" fill="#93c5fd"/>`) },
+        accident: { caption: "Sinalização de Perigo / Acidente", src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#facc15" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><rect x="74" y="56" width="12" height="44" rx="4" fill="#111827"/><circle cx="80" cy="116" r="7" fill="#111827"/>`) },
+        roundabout: { caption: "Interseção de Sentido Giratório (Rotunda)", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><circle cx="80" cy="80" r="34" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="155 45"/><polygon points="118,54 128,78 104,74" fill="#fff"/>`) },
+        distance: { caption: "Distância de Segurança Entre Veículos", src: makeSvgDataUrl(`<rect x="14" y="28" width="132" height="104" rx="14" fill="#e2e8f0"/><rect x="24" y="72" width="40" height="24" rx="6" fill="#0f52ba"/><rect x="96" y="72" width="40" height="24" rx="6" fill="#c62828"/><path d="M68,84 L92,84" stroke="#d97706" stroke-width="6" stroke-dasharray="6 4"/><line x1="20" y1="108" x2="140" y2="108" stroke="#475569" stroke-width="4"/>`) },
+        redBlink: { caption: "Sinal Luminoso Vermelho Intermitente", src: makeSvgDataUrl(`<rect x="46" y="14" width="68" height="132" rx="16" fill="#1f2937"/><circle cx="80" cy="50" r="20" fill="#ef4444"/><circle cx="80" cy="112" r="18" fill="#4b5563"/>`) },
+        overtake: { caption: "Manobra de Ultrapassagem", src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#374151"/><line x1="80" y1="22" x2="80" y2="138" stroke="#fff" stroke-width="6" stroke-dasharray="14 10"/><rect x="44" y="84" width="22" height="36" rx="4" fill="#9ca3af"/><path d="M104,120 L104,48" stroke="#22c55e" stroke-width="8" stroke-linecap="round"/><polygon points="104,32 92,52 116,52" fill="#22c55e"/>`) },
+        rain: { caption: "Chuva Intensa / Piso Escorregadio", src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="4"/><path d="M44,66 Q44,44 66,44 Q74,28 96,32 Q118,36 116,62 Q126,68 120,78 L46,78 Q36,74 44,66 Z" fill="#64748b"/><line x1="56" y1="92" x2="48" y2="122" stroke="#0f52ba" stroke-width="6" stroke-linecap="round"/><line x1="82" y1="92" x2="74" y2="122" stroke="#0f52ba" stroke-width="6" stroke-linecap="round"/><line x1="108" y1="92" x2="100" y2="122" stroke="#0f52ba" stroke-width="6" stroke-linecap="round"/>`) },
+        crosswalk: { caption: "Passagem de Peões", src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#374151"/><rect x="28" y="34" width="104" height="14" rx="3" fill="#fff"/><rect x="28" y="60" width="104" height="14" rx="3" fill="#fff"/><rect x="28" y="86" width="104" height="14" rx="3" fill="#fff"/><rect x="28" y="112" width="104" height="14" rx="3" fill="#fff"/>`) },
+        phone: { caption: "Proibido Usar Telemóvel Sem Mãos-Livres", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><rect x="58" y="42" width="44" height="76" rx="8" fill="#1f2937"/><line x1="34" y1="34" x2="126" y2="126" stroke="#c62828" stroke-width="12" stroke-linecap="round"/>`) }
+    };
+
+    const questionPool = [
+        { q: "Perante um sinal de STOP (Paragem Obrigatória), o condutor deve:", opts: ["Reduzir e avançar se não vier ninguém", "Parar obrigatoriamente antes da linha e ceder passagem", "Buzinar e seguir"], ans: 1, sign: "stop", rule: "Paragem obrigatória na linha de paragem e cedência de passagem a todos os veículos." },
+        { q: "Velocidade máxima dentro das localidades para ligeiros (sem sinalização em contrário):", opts: ["40 km/h", "60 km/h", "80 km/h"], ans: 1, sign: "speed60", rule: "Limite geral urbano de 60 km/h para automóveis ligeiros." },
+        { q: "Uso do cinto de segurança é obrigatório:", opts: ["Apenas para o condutor", "Apenas fora das localidades", "Para condutor e todos os passageiros"], ans: 2, sign: "belt", rule: "Obrigatório em todos os lugares equipados com cinto, dentro e fora das localidades." },
+        { q: "Uma linha longitudinal contínua significa:", opts: ["Ultrapassar se a via estiver livre", "Proibido pisar ou transpor a linha", "Só pesados não podem ultrapassar"], ans: 1, sign: "solidLine", rule: "Separa sentidos e proíbe a transposição ou circulação sobre a marca." },
+        { q: "Em acidente com feridos, a primeira atitude deve ser:", opts: ["Sinalizar o local e prestar auxílio seguro", "Fugir para chamar a polícia", "Remover imediatamente os feridos"], ans: 0, sign: "accident", rule: "Segurança do local, sinalização, chamada de emergência e primeiros socorros adequados." },
+        { q: "Nas rotundas, quem tem prioridade?", opts: ["Quem vai entrar", "Quem já circula na rotunda", "Veículos mais pesados"], ans: 1, sign: "roundabout", rule: "Em regra, têm prioridade os veículos que já circulam dentro da rotunda." },
+        { q: "Distância de segurança serve para:", opts: ["Poupar combustível", "Permitir travagem segura em imprevistos", "Facilitar estacionamento"], ans: 1, sign: "distance", rule: "Garante tempo de reação e espaço de travagem face ao veículo da frente." },
+        { q: "Sinal vermelho intermitente significa:", opts: ["Via livre", "Atenção e possibilidade de avanço cauteloso", "Paragem obrigatória equivalente a STOP"], ans: 2, sign: "redBlink", rule: "Impõe paragem obrigatória antes de prosseguir com precaução." },
+        { q: "Ultrapassagem pela direita é permitida quando:", opts: ["O veículo da frente sinaliza mudança de direção à esquerda e há espaço", "Em qualquer autoestrada", "Sempre que o carro da frente for lento"], ans: 0, sign: "overtake", rule: "Exceção legal quando o veículo da frente vai virar à esquerda em via com espaço." },
+        { q: "Ao conduzir sob chuva intensa, deve-se:", opts: ["Aumentar a velocidade para sair depressa", "Usar médios e aumentar a distância de segurança", "Desligar os limpa-para-brisas"], ans: 1, sign: "rain", rule: "Melhora a visibilidade e compensa a menor aderência do piso." },
+        { q: "Estacionar em frente a passagens de peões é:", opts: ["Permitido até 5 minutos", "Proibido", "Permitido à noite"], ans: 1, sign: "crosswalk", rule: "É proibido parar ou estacionar sobre ou junto a passagens de peões." },
+        { q: "O uso de telemóvel sem mãos-livres durante a condução é:", opts: ["Permitido em filas", "Proibido", "Permitido a menos de 40 km/h"], ans: 1, sign: "phone", rule: "Distrai o condutor e constitui infração rodoviária." }
+    ];
+
+    const highwayCode = [
+        { title: "Art.º — Prioridade de Passagem", text: "Cede-se passagem aos veículos que saem de caminhos particulares, aos que circulam em rotunda (salvo sinalização contrária) e aos veículos de emergência em marcha urgente." },
+        { title: "Art.º — Velocidades e Limites", text: "Respeite sempre os limites impostos pela sinalização vertical. Em zonas escolares ou com nevoeiro, reduza abaixo do limite máximo." },
+        { title: "Art.º — Distância de Segurança", text: "Mantenha distância suficiente para evitar colisões traseiras, aumentando-a em piso molhado, poeirento ou com lama." },
+        { title: "Art.º — Ultrapassagens", text: "Só ultrapasse quando houver visibilidade, espaço suficiente e ausência de proibição (linha contínua, lombas sem visibilidade, passagens de peões)." },
+        { title: "Art.º — Álcool e Substâncias", text: "É proibido conduzir sob influência de álcool ou substâncias psicotrópicas. A condução defensiva exige reflexos intactos." },
+        { title: "Art.º — Iluminação e Sinalização", text: "Utilize luzes de cruzamento (médios) ao anoitecer, em túneis e com má visibilidade. Sinalize manobras com antecedência." },
+        { title: "Art.º — Peões e Vulneráveis", text: "Ciclistas, motociclistas e peões têm proteção reforçada; deixe folga lateral ampla ao ultrapassar." },
+        { title: "Art.º — Documentação e Deveres", text: "Porte carta de condução válida, documentos do veículo e triângulo/colete refletor em boas condições." }
+    ];
+
+    const exams = Array.from({ length: TOTAL_EXAMS }, (_, idx) => {
+        const examNumber = idx + 1;
+        const qs = [];
+        for (let i = 0; i < 10; i++) {
+            const base = questionPool[(idx * 3 + i) % questionPool.length];
+            qs.push({ question: `${i + 1}. ${base.q}`, options: base.opts, answer: base.ans, sign: base.sign, rule: base.rule });
+        }
+        return { number: examNumber, questions: qs };
+    });
+
+    let pendingExamNumber = null, activeExam = null, currentQ = 0, answers = [], timeLeft = 20 * 60, timerId = null;
+
+    function normalizePhone(phone) {
+        return (phone || "").replace(/\D/g, "");
+    }
+
+    function computeCodeForPhone(phone) {
+        const clean = normalizePhone(phone);
+        const input = `${clean}|${EMOLA_CONFIG.secretSalt}|200MT`;
+        let hash = 2166136261;
+        for (let i = 0; i < input.length; i++) {
+            hash ^= input.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        return "APR-" + (hash >>> 0).toString(16).toUpperCase().padStart(8, "0");
+    }
+
+    function isPaidUnlocked() { return localStorage.getItem(STORAGE_KEY_UNLOCKED) === "true"; }
+    function getScores() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_SCORES) || "{}"); } catch { return {}; } }
+
+    function updateSummaryBadge() {
+        document.getElementById("unlock-summary").textContent = `${isPaidUnlocked() ? TOTAL_EXAMS : FREE_EXAMS} / ${TOTAL_EXAMS} exames livres`;
+    }
+
+    function renderLobby() {
+        updateSummaryBadge();
+        const grid = document.getElementById("exams-grid");
+        const paid = isPaidUnlocked();
+        const scores = getScores();
+        grid.innerHTML = "";
+
+        exams.forEach(exam => {
+            const isFree = exam.number <= FREE_EXAMS;
+            const canAccess = isFree || paid;
+            const lastScore = scores[exam.number];
+            const tile = document.createElement("div");
+            tile.className = `exam-tile ${isFree ? "free" : (paid ? "unlocked" : "locked")}`;
+            const pillHtml = isFree
+                ? `<span class="status-pill pill-free">Gratuito</span>`
+                : (paid ? `<span class="status-pill pill-unlocked">Aprovado</span>` : `<span class="status-pill pill-locked">200 MT · e-Mola</span>`);
+            tile.innerHTML = `
+                <div>
+                    ${pillHtml}
+                    <div class="exam-title" style="margin-top:8px;">Exame ${exam.number}</div>
+                    <div class="exam-meta">${exam.questions.length} perguntas · com sinais · 20 min${lastScore !== undefined ? ` · Último: ${lastScore}%` : ""}</div>
+                </div>
+                <button class="${canAccess ? "btn-primary" : "btn-warning"}" onclick="${canAccess ? `startExam(${exam.number})` : `openEmolaModal(${exam.number})`}">
+                    ${canAccess ? "Iniciar Exame" : "Pagar 200 MT"}
+                </button>
+            `;
+            grid.appendChild(tile);
+        });
+    }
+
+    function openEmolaModal(examNumber) {
+        pendingExamNumber = examNumber;
+        document.getElementById("student-phone").value = "";
+        document.getElementById("unlock-code").value = "";
+        document.getElementById("unlock-error").textContent = "";
+        document.getElementById("modal-context").textContent = examNumber
+            ? `O Exame ${examNumber} requer aprovação após pagamento de 200 MT no e-Mola 862272703.`
+            : "Os exames 1, 2 e 3 são gratuitos. Envie 200 MT para 862272703 e aguarde a aprovação.";
+        document.getElementById("emola-modal").classList.add("open");
+    }
+
+    function closeEmolaModal() { document.getElementById("emola-modal").classList.remove("open"); }
+
+    function sendProofWhatsApp() {
+        const phone = normalizePhone(document.getElementById("student-phone").value);
+        if (phone.length < 8) {
+            document.getElementById("unlock-error").textContent = "Digite o seu número de telefone antes de enviar o comprovativo.";
+            return;
+        }
+        const msg = encodeURIComponent(`Olá, paguei 200 MT no e-Mola 862272703 para desbloquear os 21 exames teóricos. Meu número: ${phone}`);
+        window.open(`https://wa.me/258${EMOLA_CONFIG.number}?text=${msg}`, "_blank");
+    }
+
+    function confirmPaymentUnlock() {
+        const phone = normalizePhone(document.getElementById("student-phone").value);
+        const code = (document.getElementById("unlock-code").value || "").trim().toUpperCase();
+        const errEl = document.getElementById("unlock-error");
+
+        if (phone.length < 8) {
+            errEl.textContent = "Informe o número de telefone usado na aprovação.";
+            return;
+        }
+        if (code !== computeCodeForPhone(phone)) {
+            errEl.textContent = "Código não aprovado para este número ou pagamento ainda não confirmado.";
+            return;
+        }
+
+        localStorage.setItem(STORAGE_KEY_UNLOCKED, "true");
+        closeEmolaModal();
+        renderLobby();
+        if (pendingExamNumber) startExam(pendingExamNumber);
+    }
+
+    function openAdminModal() {
+        document.getElementById("admin-pin").value = "";
+        document.getElementById("admin-login-error").textContent = "";
+        document.getElementById("admin-login").classList.remove("hidden");
+        document.getElementById("admin-panel").classList.add("hidden");
+        document.getElementById("generated-code-area").classList.add("hidden");
+        document.getElementById("admin-modal").classList.add("open");
+    }
+
+    function closeAdminModal() { document.getElementById("admin-modal").classList.remove("open"); }
+
+    function loginAdmin() {
+        const pin = (document.getElementById("admin-pin").value || "").trim();
+        if (pin !== EMOLA_CONFIG.adminPin) {
+            document.getElementById("admin-login-error").textContent = "PIN incorreto.";
+            return;
+        }
+        document.getElementById("admin-login").classList.add("hidden");
+        document.getElementById("admin-panel").classList.remove("hidden");
+    }
+
+    function generateApprovalCode() {
+        const phone = normalizePhone(document.getElementById("approve-phone").value);
+        const checked = document.getElementById("admin-received-check").checked;
+        const errEl = document.getElementById("admin-approve-error");
+
+        if (phone.length < 8) {
+            errEl.textContent = "Digite o número de telefone do aluno.";
+            return;
+        }
+        if (!checked) {
+            errEl.textContent = "Marque que confirmou a entrada dos 200 MT no seu e-Mola.";
+            return;
+        }
+        errEl.textContent = "";
+        document.getElementById("generated-code-text").textContent = computeCodeForPhone(phone);
+        document.getElementById("generated-code-area").classList.remove("hidden");
+    }
+
+    function startExam(examNumber) {
+        const exam = exams.find(e => e.number === examNumber);
+        if (!exam) return;
+        if (examNumber > FREE_EXAMS && !isPaidUnlocked()) { openEmolaModal(examNumber); return; }
+
+        activeExam = exam; currentQ = 0; answers = new Array(exam.questions.length).fill(null); timeLeft = 20 * 60;
+        document.getElementById("lobby-view").classList.add("hidden");
+        document.getElementById("result-view").classList.add("hidden");
+        document.getElementById("quiz-view").classList.remove("hidden");
+
+        clearInterval(timerId);
+        timerId = setInterval(() => {
+            timeLeft--;
+            const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+            document.getElementById("timer").textContent = `${m}:${s < 10 ? "0" : ""}${s}`;
+            if (timeLeft <= 0) finishExam();
+        }, 1000);
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const q = activeExam.questions[currentQ];
+        document.getElementById("exam-label").textContent = `Exame ${activeExam.number}`;
+        document.getElementById("question-number").textContent = `Pergunta ${currentQ + 1} de ${activeExam.questions.length}`;
+        document.getElementById("question-text").textContent = q.question;
+
+        const signBox = document.getElementById("sign-box");
+        const signData = q.sign ? SIGNS[q.sign] : null;
+        if (signData) {
+            document.getElementById("sign-img").src = signData.src;
+            document.getElementById("sign-caption").textContent = signData.caption;
+            signBox.classList.remove("hidden");
+        } else {
+            signBox.classList.add("hidden");
+        }
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.className = `option-btn ${answers[currentQ] === idx ? "selected" : ""}`;
+            btn.textContent = opt;
+            btn.onclick = () => { answers[currentQ] = idx; renderQuestion(); };
+            container.appendChild(btn);
+        });
+        document.getElementById("prev-btn").disabled = currentQ === 0;
+        document.getElementById("next-btn").textContent = currentQ === activeExam.questions.length - 1 ? "Finalizar Exame" : "Próxima";
+    }
+
+    function prevQuestion() { if (currentQ > 0) { currentQ--; renderQuestion(); } }
+    function nextQuestion() { if (currentQ < activeExam.questions.length - 1) { currentQ++; renderQuestion(); } else finishExam(); }
+
+    function finishExam() {
+        clearInterval(timerId);
+        let correct = 0;
+        const reviewHtml = activeExam.questions.map((q, i) => {
+            const isOk = answers[i] === q.answer;
+            if (isOk) correct++;
+            const signData = q.sign ? SIGNS[q.sign] : null;
+            return `
+                <div class="review-item ${isOk ? "ok" : "err"}">
+                    ${signData ? `<img src="${signData.src}" alt="${signData.caption}">` : ""}
+                    <div>
+                        <strong>${q.question}</strong><br>
+                        <span style="font-size:0.9rem;">Sua resposta: ${answers[i] !== null ? q.options[answers[i]] : "Não respondida"}</span><br>
+                        <span style="font-size:0.9rem; color:var(--success);">Correta: ${q.options[q.answer]}</span><br>
+                        <span style="font-size:0.85rem; color:var(--muted);">Regra: ${q.rule}</span>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        const pct = Math.round((correct / activeExam.questions.length) * 100);
+        const passed = pct >= 75;
+        const scores = getScores();
+        scores[activeExam.number] = pct;
+        localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(scores));
+
+        document.getElementById("quiz-view").classList.add("hidden");
+        const resView = document.getElementById("result-view");
+        resView.classList.remove("hidden");
+        resView.innerHTML = `
+            <div style="text-align:center; margin-bottom:18px;">
+                <h2 style="margin:0;">Resultado — Exame ${activeExam.number}</h2>
+                <p style="font-size:1.4rem; font-weight:800; color:${passed ? "var(--success)" : "var(--danger)"}; margin:8px 0;">
+                    ${passed ? "APROVADO" : "REPROVADO"} (${pct}%)
+                </p>
+                <p style="margin:0 0 14px; color:var(--muted);">Acertou ${correct} de ${activeExam.questions.length} perguntas.</p>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <button class="btn-primary" onclick="startExam(${activeExam.number})">Repetir Exame</button>
+                    <button class="btn-outline" onclick="backToLobby()">Escolher Outro Exame</button>
+                </div>
+            </div>
+            <h3 style="margin-top:0;">Revisão e Explicações</h3>
+            ${reviewHtml}
+        `;
+        renderLobby();
+    }
+
+    function backToLobby() {
+        clearInterval(timerId);
+        document.getElementById("quiz-view").classList.add("hidden");
+        document.getElementById("result-view").classList.add("hidden");
+        document.getElementById("lobby-view").classList.remove("hidden");
+        renderLobby();
+    }
+
+    function renderHighwayCode() {
+        const term = (document.getElementById("code-search").value || "").toLowerCase().trim();
+        const grid = document.getElementById("code-grid");
+        const filtered = highwayCode.filter(item => item.title.toLowerCase().includes(term) || item.text.toLowerCase().includes(term));
+        grid.innerHTML = filtered.map(item => `<article class="code-article"><h4>${item.title}</h4><p>${item.text}</p></article>`).join("") || `<p style="color:var(--muted);">Nenhuma regra encontrada para "${term}".</p>`;
+    }
+
+    renderLobby();
+    renderHighwayCode();
+</script>
+</body>
+</html>
