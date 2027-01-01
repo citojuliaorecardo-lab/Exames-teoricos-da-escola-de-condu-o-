@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador Teórico - 24 Exames & Código da Estrada</title>
+    <title>Simulador Teórico - 24 Exames & Código da Estrada (MZ)</title>
     <style>
         :root {
             --primary: #0f52ba;
@@ -224,7 +224,7 @@
 <div class="app">
     <header class="topbar">
         <div>
-            <h1>Exame Teórico — Escola de Condução</h1>
+            <h1>Exame Teórico — Escola de Condução (Moçambique)</h1>
             <p>24 exames × 24 questões ilustradas (3 gratuitos + 21 via e-Mola · 200 MT) e Código da Estrada.</p>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -270,11 +270,11 @@
     <section class="card" id="code-section">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
-                <h2 style="margin:0; font-size:1.2rem;">Código da Estrada (Resumo de Consulta)</h2>
+                <h2 style="margin:0; font-size:1.2rem;">Código da Estrada — Moçambique (Resumo)</h2>
                 <p style="margin:4px 0 0; color:var(--muted); font-size:0.9rem;">Consulte as regras principais antes ou depois de praticar.</p>
             </div>
             <div style="min-width:240px; flex:1; max-width:340px;">
-                <input type="search" id="code-search" placeholder="Pesquisar regra (ex: stop, álcool, velocidade)..." oninput="renderHighwayCode()">
+                <input type="search" id="code-search" placeholder="Pesquisar regra (ex: esquerda, stop, álcool)..." oninput="renderHighwayCode()">
             </div>
         </div>
         <div class="code-grid" id="code-grid"></div>
@@ -360,8 +360,8 @@
     const TOTAL_EXAMS = 24;
     const QUESTIONS_PER_EXAM = 24;
     const EXAM_DURATION_SECONDS = 30 * 60;
-    const STORAGE_KEY_UNLOCKED = "exame_teorico_21_desbloqueados_v2";
-    const STORAGE_KEY_SCORES = "exame_teorico_scores_v2";
+    const STORAGE_KEY_UNLOCKED = "exame_teorico_21_desbloqueados_mz_v1";
+    const STORAGE_KEY_SCORES = "exame_teorico_scores_mz_v1";
 
     function makeSvgDataUrl(innerSvg) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">${innerSvg}</svg>`;
@@ -378,10 +378,10 @@
         noOvertake: { caption: "Proibição de Ultrapassar", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><rect x="44" y="60" width="28" height="44" rx="6" fill="#111827"/><rect x="88" y="60" width="28" height="44" rx="6" fill="#c62828"/>`) },
         noParking: { caption: "Estacionamento Proibido", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#0f52ba" stroke="#c62828" stroke-width="14"/><line x1="36" y1="36" x2="124" y2="124" stroke="#c62828" stroke-width="14"/>`) },
         noStopPark: { caption: "Paragem e Estacionamento Proibidos", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#0f52ba" stroke="#c62828" stroke-width="14"/><line x1="36" y1="36" x2="124" y2="124" stroke="#c62828" stroke-width="14"/><line x1="124" y1="36" x2="36" y2="124" stroke="#c62828" stroke-width="14"/>`) },
-        mandatoryRight: { caption: "Sentido Obrigatório à Direita", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><line x1="36" y1="80" x2="112" y2="80" stroke="#fff" stroke-width="14" stroke-linecap="round"/><polygon points="130,80 102,58 102,102" fill="#fff"/>`) },
+        mandatoryLeft: { caption: "Sentido Obrigatório à Esquerda", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><line x1="124" y1="80" x2="48" y2="80" stroke="#fff" stroke-width="14" stroke-linecap="round"/><polygon points="30,80 58,58 58,102" fill="#fff"/>`) },
         roundabout: { caption: "Interseção de Sentido Giratório (Rotunda)", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><circle cx="80" cy="80" r="34" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="155 45"/><polygon points="118,54 128,78 104,74" fill="#fff"/>`) },
         belt: { caption: "Segurança Obrigatória (Cinto)", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><circle cx="72" cy="46" r="14" fill="#fff"/><path d="M44,122 Q72,74 104,122" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><line x1="38" y1="54" x2="122" y2="118" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>`) },
-        solidLine: { caption: "Marca Longitudinal Contínua", src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#374151"/><line x1="80" y1="22" x2="80" y2="138" stroke="#fff" stroke-width="10"/><line x1="36" y1="120" x2="36" y2="42" stroke="#93c5fd" stroke-width="8" stroke-linecap="round"/><polygon points="36,28 26,46 46,46" fill="#93c5fd"/>`) },
+        solidLine: { caption: "Marca Longitudinal Contínua", src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#374151"/><line x1="80" y1="22" x2="80" y2="138" stroke="#fff" stroke-width="10"/><line x1="124" y1="120" x2="124" y2="42" stroke="#93c5fd" stroke-width="8" stroke-linecap="round"/><polygon points="124,28 114,46 134,46" fill="#93c5fd"/>`) },
         accident: { caption: "Sinalização de Perigo / Acidente", src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#facc15" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><rect x="74" y="56" width="12" height="44" rx="4" fill="#111827"/><circle cx="80" cy="116" r="7" fill="#111827"/>`) },
         schoolZone: { caption: "Perigo: Travessia de Crianças / Escola", src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><circle cx="72" cy="64" r="9" fill="#111827"/><path d="M72,74 L72,102 L60,122 M72,102 L84,122 M58,86 L86,86" stroke="#111827" stroke-width="7" stroke-linecap="round"/>`) },
         slippery: { caption: "Perigo: Pavimento Escorregadio", src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><rect x="64" y="54" width="32" height="20" rx="4" fill="#111827"/><path d="M62,84 Q54,98 66,110 Q76,120 64,128 M98,84 Q90,98 102,110 Q112,120 100,128" fill="none" stroke="#111827" stroke-width="5"/>`) },
@@ -395,47 +395,46 @@
         alcohol: { caption: "Condução Sob Efeito de Álcool", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><polygon points="62,48 98,48 80,82" fill="#d97706"/><line x1="80" y1="82" x2="80" y2="112" stroke="#1f2937" stroke-width="6"/><line x1="66" y1="112" x2="94" y2="112" stroke="#1f2937" stroke-width="6"/><line x1="34" y1="34" x2="126" y2="126" stroke="#c62828" stroke-width="12" stroke-linecap="round"/>`) }
     };
 
-    // 28 questões distintas garantindo 24 perguntas únicas por exame
     const questionPool = [
         { q: "Perante um sinal de STOP (Paragem Obrigatória), o condutor deve:", opts: ["Reduzir e avançar se não vier ninguém", "Parar obrigatoriamente antes da linha e ceder passagem", "Buzinar e seguir"], ans: 1, sign: "stop", rule: "Paragem obrigatória na linha de paragem e cedência de passagem a todos os veículos." },
-        { q: "Velocidade máxima dentro das localidades para ligeiros (sem sinalização em contrário):", opts: ["40 km/h", "60 km/h", "80 km/h"], ans: 1, sign: "speed60", rule: "Limite geral urbano de 60 km/h para automóveis ligeiros." },
-        { q: "Uso do cinto de segurança é obrigatório:", opts: ["Apenas para o condutor", "Apenas fora das localidades", "Para condutor e todos os passageiros"], ans: 2, sign: "belt", rule: "Obrigatório em todos os lugares equipados com cinto, dentro e fora das localidades." },
+        { q: "Velocidade máxima de referência dentro das localidades para ligeiros (sem sinalização em contrário):", opts: ["40 km/h", "60 km/h", "80 km/h"], ans: 1, sign: "speed60", rule: "Limite urbano habitual de referência para ligeiros (confirmar sempre a sinalização local)." },
+        { q: "Uso do cinto de segurança é obrigatório:", opts: ["Apenas para o condutor", "Apenas fora das localidades", "Para condutor e passageiros nos lugares equipados"], ans: 2, sign: "belt", rule: "Obrigatório em todos os lugares equipados com cinto, dentro e fora das localidades." },
         { q: "Uma linha longitudinal contínua significa:", opts: ["Ultrapassar se a via estiver livre", "Proibido pisar ou transpor a linha", "Só pesados não podem ultrapassar"], ans: 1, sign: "solidLine", rule: "Separa sentidos e proíbe a transposição ou circulação sobre a marca." },
         { q: "Em acidente com feridos, a primeira atitude deve ser:", opts: ["Sinalizar o local e prestar auxílio seguro", "Fugir para chamar a polícia", "Remover imediatamente os feridos"], ans: 0, sign: "accident", rule: "Segurança do local, sinalização, chamada de emergência e primeiros socorros adequados." },
         { q: "Nas rotundas, quem tem prioridade?", opts: ["Quem vai entrar", "Quem já circula na rotunda", "Veículos mais pesados"], ans: 1, sign: "roundabout", rule: "Em regra, têm prioridade os veículos que já circulam dentro da rotunda." },
         { q: "Distância de segurança serve para:", opts: ["Poupar combustível", "Permitir travagem segura em imprevistos", "Facilitar estacionamento"], ans: 1, sign: "distance", rule: "Garante tempo de reação e espaço de travagem face ao veículo da frente." },
         { q: "Sinal vermelho intermitente significa:", opts: ["Via livre", "Atenção e possibilidade de avanço cauteloso", "Paragem obrigatória equivalente a STOP"], ans: 2, sign: "redBlink", rule: "Impõe paragem obrigatória antes de prosseguir com precaução." },
-        { q: "Ultrapassagem pela direita é permitida quando:", opts: ["O veículo da frente sinaliza mudança de direção à esquerda e há espaço", "Em qualquer autoestrada", "Sempre que o carro da frente for lento"], ans: 0, sign: "overtake", rule: "Exceção legal quando o veículo da frente vai virar à esquerda em via com espaço." },
+        { q: "Em Moçambique, ultrapassagem pela direita é permitida quando:", opts: ["O veículo da frente sinaliza mudança de direção à esquerda e há espaço", "Em qualquer estrada", "Sempre que o carro da frente for lento"], ans: 0, sign: "overtake", rule: "Em circulação pela esquerda, há exceções legais quando o veículo da frente manobra à esquerda." },
         { q: "Ao conduzir sob chuva intensa, deve-se:", opts: ["Aumentar a velocidade para sair depressa", "Usar médios e aumentar a distância de segurança", "Desligar os limpa-para-brisas"], ans: 1, sign: "rain", rule: "Melhora a visibilidade e compensa a menor aderência do piso." },
         { q: "Estacionar em frente a passagens de peões é:", opts: ["Permitido até 5 minutos", "Proibido", "Permitido à noite"], ans: 1, sign: "crosswalk", rule: "É proibido parar ou estacionar sobre ou junto a passagens de peões." },
         { q: "O uso de telemóvel sem mãos-livres durante a condução é:", opts: ["Permitido em filas", "Proibido", "Permitido a menos de 40 km/h"], ans: 1, sign: "phone", rule: "Distrai o condutor e constitui infração rodoviária." },
         { q: "Perante o sinal triangular invertido (Cedência de Passagem), o condutor deve:", opts: ["Parar sempre mesmo sem trânsito", "Ceder passagem aos veículos da via transversal, parando se necessário", "Acelerar para passar primeiro"], ans: 1, sign: "yield", rule: "Obriga a abrandar e ceder passagem aos veículos que circulam na via prioritária." },
         { q: "O sinal circular vermelho com barra horizontal branca indica:", opts: ["Trânsito proibido nos dois sentidos", "Sentido proibido a todos os veículos", "Rua sem saída"], ans: 1, sign: "noEntry", rule: "Proíbe a entrada de veículos nesse sentido da via." },
         { q: "O sinal circular branco com orla vermelha sem símbolos no interior significa:", opts: ["Estacionamento livre", "Trânsito proibido a todos os veículos", "Fim de todas as proibições"], ans: 1, sign: "noVehicles", rule: "Proíbe a circulação de todos os veículos automóveis e não automóveis." },
-        { q: "O sinal de proibição de ultrapassar proíbe:", opts: ["Ultrapassar apenas motociclos de duas rodas", "Ultrapassar todos os veículos automóveis", "Circular a mais de 50 km/h"], ans: 1, sign: "noOvertake", rule: "Proíbe a ultrapassagem de veículos automóveis, exceto motociclos sem carro lateral." },
+        { q: "O sinal de proibição de ultrapassar proíbe:", opts: ["Ultrapassar apenas motociclos de duas rodas", "Ultrapassar todos os veículos automóveis", "Circular a mais de 50 km/h"], ans: 1, sign: "noOvertake", rule: "Proíbe a ultrapassagem de veículos automóveis, exceto quando permitido por sinalização." },
         { q: "O sinal azul com orla vermelha e uma diagonal vermelha indica:", opts: ["Paragem e estacionamento proibidos", "Estacionamento proibido (paragem rápida permitida)", "Zona de carga e descarga"], ans: 1, sign: "noParking", rule: "Proíbe o estacionamento, permitindo apenas paragens breves para embarque/desembarque." },
         { q: "O sinal azul com orla vermelha e cruz (X) vermelha indica:", opts: ["Paragem e estacionamento proibidos", "Apenas estacionamento proibido", "Sentido único"], ans: 0, sign: "noStopPark", rule: "Proíbe tanto a imobilização prolongada como qualquer paragem rápida." },
-        { q: "O sinal circular azul com seta branca apontando para a direita obriga a:", opts: ["Virar obrigatoriamente à direita", "Aconselha virar à direita", "Proíbe virar à esquerda apenas a pesados"], ans: 0, sign: "mandatoryRight", rule: "Sinal de obrigação que impõe seguir exclusivamente na direção indicada pela seta." },
+        { q: "O sinal circular azul com seta branca apontando para a esquerda obriga a:", opts: ["Virar obrigatoriamente à esquerda", "Aconselha virar à esquerda", "Proíbe virar à direita apenas a pesados"], ans: 0, sign: "mandatoryLeft", rule: "Sinal de obrigação que impõe seguir exclusivamente na direção indicada pela seta." },
         { q: "Ao aproximar-se de uma zona escolar sinalizada, o condutor deve:", opts: ["Manter a velocidade máxima permitida", "Reduzir a velocidade e redobrar a atenção aos peões", "Usar sinais sonoros continuamente"], ans: 1, sign: "schoolZone", rule: "Em zonas frequentadas por crianças, a velocidade deve ser especialmente moderada." },
         { q: "O sinal triangular de perigo com marcas sinuosas sob um automóvel alerta para:", opts: ["Lomba na estrada", "Pavimento suscetível de se tornar escorregadio", "Obras na faixa de rodagem"], ans: 1, sign: "slippery", rule: "Indica perda potencial de aderência; deve-se evitar travagens bruscas." },
-        { q: "Sinal luminoso amarelo intermitente num cruzamento significa:", opts: ["Paragem obrigatória", "Atenção e precaução especial, aplicando-se as regras gerais de prioridade", "Via totalmente livre"], ans: 1, sign: "yellowBlink", rule: "Autoriza a passagem com cautela especial, respeitando a sinalização ou prioridade à direita." },
+        { q: "Sinal luminoso amarelo intermitente num cruzamento significa:", opts: ["Paragem obrigatória", "Atenção e precaução especial, aplicando-se as regras gerais de prioridade", "Via totalmente livre"], ans: 1, sign: "yellowBlink", rule: "Autoriza a passagem com cautela especial, respeitando a sinalização ou prioridade." },
         { q: "Conduzir sob influência de álcool implica:", opts: ["Aumento dos reflexos", "Diminuição da atenção, aumento do tempo de reação e sanção legal", "Apenas advertência verbal em qualquer caso"], ans: 1, sign: "alcohol", rule: "O álcool compromete a coordenação motora e é infração grave." },
         { q: "Em vias fora das localidades com limite sinalizado a 100 km/h, este valor representa:", opts: ["A velocidade mínima obrigatória", "A velocidade máxima permitida em boas condições", "A velocidade recomendada apenas à noite"], ans: 1, sign: "speed100", rule: "Nenhum veículo pode exceder os 100 km/h naquele troço." },
-        { q: "Em cruzamentos sem qualquer sinalização, quem tem prioridade de passagem?", opts: ["Quem circula na via mais larga", "Os veículos que se apresentem pela direita", "Quem buzinar primeiro"], ans: 1, sign: "yield", rule: "Na ausência de sinalização, vigora a regra geral de cedência de passagem à direita." },
+        { q: "Em cruzamentos sem qualquer sinalização em Moçambique, quem tem prioridade de passagem?", opts: ["Quem circula na via mais larga", "Os veículos que se apresentem pela esquerda", "Quem buzinar primeiro"], ans: 1, sign: "yield", rule: "Em Moçambique (circulação pela esquerda), a regra geral em cruzamentos não sinalizados é ceder à esquerda." },
         { q: "Antes de iniciar uma ultrapassagem, o condutor deve certificar-se de que:", opts: ["Existe visibilidade suficiente, espaço livre e ninguém iniciou a mesma manobra atrás", "O veículo da frente está a mais de 80 km/h", "É de noite para usar máximos"], ans: 0, sign: "overtake", rule: "É obrigatório verificar espelhos, ângulo morto, sinalizar e garantir faixa livre." },
         { q: "A distância de travagem aumenta significativamente quando:", opts: ["Os pneus têm bom piso", "O pavimento está molhado ou os pneus estão gastos", "O veículo circula a baixa velocidade"], ans: 1, sign: "rain", rule: "Piso molhado e pneus desgastados reduzem o atrito e alongam a travagem." },
         { q: "Em caso de avaria na estrada, o triângulo de pré-sinalização deve ser colocado:", opts: ["A pelo menos 30 metros atrás do veículo, visível a 100 metros", "Encostado ao para-choques traseiro", "Apenas dentro das localidades"], ans: 0, sign: "accident", rule: "Deve alertar atempadamente os restantes condutores antes do obstáculo." }
     ];
 
     const highwayCode = [
-        { title: "Art.º — Prioridade de Passagem", text: "Cede-se passagem aos veículos que saem de caminhos particulares, aos que circulam em rotunda (salvo sinalização contrária) e aos veículos de emergência em marcha urgente." },
-        { title: "Art.º — Velocidades e Limites", text: "Respeite sempre os limites impostos pela sinalização vertical. Em zonas escolares ou com nevoeiro, reduza abaixo do limite máximo." },
-        { title: "Art.º — Distância de Segurança", text: "Mantenha distância suficiente para evitar colisões traseiras, aumentando-a em piso molhado, poeirento ou com lama." },
-        { title: "Art.º — Ultrapassagens", text: "Só ultrapasse quando houver visibilidade, espaço suficiente e ausência de proibição (linha contínua, lombas sem visibilidade, passagens de peões)." },
-        { title: "Art.º — Álcool e Substâncias", text: "É proibido conduzir sob influência de álcool ou substâncias psicotrópicas. A condução defensiva exige reflexos intactos." },
-        { title: "Art.º — Iluminação e Sinalização", text: "Utilize luzes de cruzamento (médios) ao anoitecer, em túneis e com má visibilidade. Sinalize manobras com antecedência." },
-        { title: "Art.º — Peões e Vulneráveis", text: "Ciclistas, motociclistas e peões têm proteção reforçada; deixe folga lateral ampla ao ultrapassar." },
-        { title: "Art.º — Documentação e Deveres", text: "Porte carta de condução válida, documentos do veículo e triângulo/colete refletor em boas condições." }
+        { title: "Circulação pela Esquerda (MZ)", text: "Em Moçambique, o trânsito faz-se pela esquerda. Em cruzamentos sem sinalização, aplica-se a cedência conforme a regra local (esquerda), salvo sinalização em contrário." },
+        { title: "Prioridade de Passagem", text: "Cede-se passagem aos veículos que saem de caminhos particulares, aos que já circulam na rotunda e aos veículos de emergência em marcha urgente." },
+        { title: "Velocidades e Limites", text: "Respeite sempre os limites impostos pela sinalização vertical (ex.: 60 km/h urbano de referência, 100 km/h em troços sinalizados). Em chuva ou nevoeiro, reduza." },
+        { title: "Distância de Segurança", text: "Mantenha distância suficiente para evitar colisões traseiras, aumentando-a em piso molhado, poeirento ou com lama." },
+        { title: "Ultrapassagens", text: "Só ultrapasse quando houver visibilidade, espaço suficiente e ausência de proibição (linha contínua, lombas sem visibilidade, passagens de peões)." },
+        { title: "Álcool e Substâncias", text: "É proibido conduzir sob influência de álcool ou substâncias psicotrópicas. A condução defensiva exige reflexos intactos." },
+        { title: "Iluminação e Sinalização", text: "Utilize luzes de cruzamento (médios) ao anoitecer, em túneis e com má visibilidade. Sinalize manobras com antecedência." },
+        { title: "Documentação e Deveres", text: "Porte carta de condução válida, documentos do veículo e triângulo/colete refletor em boas condições." }
     ];
 
     const exams = Array.from({ length: TOTAL_EXAMS }, (_, idx) => {
@@ -450,9 +449,7 @@
 
     let pendingExamNumber = null, activeExam = null, currentQ = 0, answers = [], timeLeft = EXAM_DURATION_SECONDS, timerId = null;
 
-    function normalizePhone(phone) {
-        return (phone || "").replace(/\D/g, "");
-    }
+    function normalizePhone(phone) { return (phone || "").replace(/\D/g, ""); }
 
     function computeCodeForPhone(phone) {
         const clean = normalizePhone(phone);
@@ -728,9 +725,7 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function backToLobby() {
-        exitExamToLobby();
-    }
+    function backToLobby() { exitExamToLobby(); }
 
     function renderHighwayCode() {
         const term = (document.getElementById("code-search").value || "").toLowerCase().trim();
