@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador Teórico - 24 Exames & Código da Estrada (MZ)</title>
+    <title>Simulador Teórico - 24 Exames, Sinais & Código da Estrada (MZ)</title>
     <style>
         :root {
             --primary: #0f52ba;
@@ -25,7 +25,7 @@
             margin: 0;
             padding: 16px;
         }
-        .app { max-width: 960px; margin: 0 auto; }
+        .app { max-width: 980px; margin: 0 auto; }
         .topbar {
             background: var(--card);
             border-radius: 14px;
@@ -150,7 +150,7 @@
             margin-bottom: 16px;
         }
         .sign-box img { width: 148px; height: 148px; object-fit: contain; }
-        .sign-caption { margin-top: 6px; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+        .sign-caption { margin-top: 6px; font-size: 0.82rem; color: var(--muted); font-weight: 600; text-align: center; }
 
         .options { display: flex; flex-direction: column; gap: 10px; }
         .option-btn {
@@ -200,6 +200,59 @@
         .msg-error { color: var(--danger); font-size: 0.85rem; margin-top: 6px; min-height: 18px; }
         .msg-ok { color: var(--success); font-size: 0.88rem; margin-top: 8px; font-weight: 600; }
 
+        /* Catálogo de Sinais */
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0;
+        }
+        .tab-btn {
+            background: #f1f5f9;
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 7px 12px;
+            font-size: 0.84rem;
+            border-radius: 999px;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .signs-catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .sign-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            background: #fcfcfd;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+        }
+        .sign-card img {
+            width: 88px;
+            height: 88px;
+            object-fit: contain;
+        }
+        .sign-cat-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #334155;
+        }
+        .sign-card h4 { margin: 0; font-size: 0.88rem; color: var(--text); line-height: 1.3; }
+        .sign-card p { margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+
         .code-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
             gap: 12px; margin-top: 12px;
@@ -225,7 +278,7 @@
     <header class="topbar">
         <div>
             <h1>Exame Teórico — Escola de Condução (Moçambique)</h1>
-            <p>24 exames × 24 questões ilustradas (3 gratuitos + 21 via e-Mola · 200 MT) e Código da Estrada.</p>
+            <p>24 exames × 24 questões ilustradas (3 gratuitos + 21 via e-Mola · 200 MT), Sinais de Trânsito e Código da Estrada.</p>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <span class="badge" id="unlock-summary">3 / 24 exames livres</span>
@@ -266,6 +319,21 @@
     </section>
 
     <section class="card hidden" id="result-view"></section>
+
+    <!-- Catálogo Completo de Sinais de Trânsito -->
+    <section class="card" id="signs-library-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <h2 style="margin:0; font-size:1.2rem;">Catálogo de Sinais de Trânsito</h2>
+                <p style="margin:4px 0 0; color:var(--muted); font-size:0.9rem;">Estude os sinais de Perigo, Regulamentação, Obrigação, Indicação e Temporários.</p>
+            </div>
+            <div style="min-width:240px; flex:1; max-width:340px;">
+                <input type="search" id="sign-search" placeholder="Pesquisar sinal (ex: lombas, altura, stop)..." oninput="renderSignsCatalog()">
+            </div>
+        </div>
+        <div class="filter-tabs" id="sign-category-tabs"></div>
+        <div class="signs-catalog-grid" id="signs-catalog-grid"></div>
+    </section>
 
     <section class="card" id="code-section">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -319,7 +387,7 @@
 
         <div id="admin-login">
             <label style="display:block; margin-top:12px; font-size:0.9rem; font-weight:600;">PIN do Administrador:</label>
-            <input type="password" id="admin-pin" placeholder="PIN padrão: 2026">
+            <input type="password" id="admin-pin" placeholder="Digite o PIN do administrador">
             <div class="msg-error" id="admin-login-error"></div>
             <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
                 <button class="btn-outline" onclick="closeAdminModal()">Fechar</button>
@@ -352,7 +420,7 @@
         number: "862272703",
         owner: "Escola de Condução",
         price: "200 MT",
-        adminPin: "2026",
+        adminPin: "1900",
         secretSalt: "EX24-862272703-MZ"
     };
 
@@ -369,30 +437,285 @@
     }
 
     const SIGNS = {
-        stop: { caption: "Sinal de Paragem Obrigatória (STOP)", src: makeSvgDataUrl(`<polygon points="48,14 112,14 146,48 146,112 112,146 48,146 14,112 14,48" fill="#c62828" stroke="#fff" stroke-width="5"/><text x="80" y="94" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-weight="900" font-size="38">STOP</text>`) },
-        yield: { caption: "Sinal de Cedência de Passagem", src: makeSvgDataUrl(`<polygon points="16,24 144,24 80,140" fill="#fff" stroke="#c62828" stroke-width="14" stroke-linejoin="round"/>`) },
-        noEntry: { caption: "Sentido Proibido", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#c62828"/><rect x="30" y="68" width="100" height="24" rx="4" fill="#fff"/>`) },
-        noVehicles: { caption: "Trânsito Proibido", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="16"/>`) },
-        speed60: { caption: "Limite Máximo de Velocidade (60 km/h)", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><text x="80" y="96" text-anchor="middle" fill="#111827" font-family="Arial,sans-serif" font-weight="900" font-size="48">60</text>`) },
-        speed100: { caption: "Limite Máximo de Velocidade (100 km/h)", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><text x="80" y="94" text-anchor="middle" fill="#111827" font-family="Arial,sans-serif" font-weight="900" font-size="40">100</text>`) },
-        noOvertake: { caption: "Proibição de Ultrapassar", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><rect x="44" y="60" width="28" height="44" rx="6" fill="#111827"/><rect x="88" y="60" width="28" height="44" rx="6" fill="#c62828"/>`) },
-        noParking: { caption: "Estacionamento Proibido", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#0f52ba" stroke="#c62828" stroke-width="14"/><line x1="36" y1="36" x2="124" y2="124" stroke="#c62828" stroke-width="14"/>`) },
-        noStopPark: { caption: "Paragem e Estacionamento Proibidos", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#0f52ba" stroke="#c62828" stroke-width="14"/><line x1="36" y1="36" x2="124" y2="124" stroke="#c62828" stroke-width="14"/><line x1="124" y1="36" x2="36" y2="124" stroke="#c62828" stroke-width="14"/>`) },
-        mandatoryLeft: { caption: "Sentido Obrigatório à Esquerda", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><line x1="124" y1="80" x2="48" y2="80" stroke="#fff" stroke-width="14" stroke-linecap="round"/><polygon points="30,80 58,58 58,102" fill="#fff"/>`) },
-        roundabout: { caption: "Interseção de Sentido Giratório (Rotunda)", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><circle cx="80" cy="80" r="34" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="155 45"/><polygon points="118,54 128,78 104,74" fill="#fff"/>`) },
-        belt: { caption: "Segurança Obrigatória (Cinto)", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><circle cx="72" cy="46" r="14" fill="#fff"/><path d="M44,122 Q72,74 104,122" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><line x1="38" y1="54" x2="122" y2="118" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>`) },
-        solidLine: { caption: "Marca Longitudinal Contínua", src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#374151"/><line x1="80" y1="22" x2="80" y2="138" stroke="#fff" stroke-width="10"/><line x1="124" y1="120" x2="124" y2="42" stroke="#93c5fd" stroke-width="8" stroke-linecap="round"/><polygon points="124,28 114,46 134,46" fill="#93c5fd"/>`) },
-        accident: { caption: "Sinalização de Perigo / Acidente", src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#facc15" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><rect x="74" y="56" width="12" height="44" rx="4" fill="#111827"/><circle cx="80" cy="116" r="7" fill="#111827"/>`) },
-        schoolZone: { caption: "Perigo: Travessia de Crianças / Escola", src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><circle cx="72" cy="64" r="9" fill="#111827"/><path d="M72,74 L72,102 L60,122 M72,102 L84,122 M58,86 L86,86" stroke="#111827" stroke-width="7" stroke-linecap="round"/>`) },
-        slippery: { caption: "Perigo: Pavimento Escorregadio", src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><rect x="64" y="54" width="32" height="20" rx="4" fill="#111827"/><path d="M62,84 Q54,98 66,110 Q76,120 64,128 M98,84 Q90,98 102,110 Q112,120 100,128" fill="none" stroke="#111827" stroke-width="5"/>`) },
-        distance: { caption: "Distância de Segurança Entre Veículos", src: makeSvgDataUrl(`<rect x="14" y="28" width="132" height="104" rx="14" fill="#e2e8f0"/><rect x="24" y="72" width="40" height="24" rx="6" fill="#0f52ba"/><rect x="96" y="72" width="40" height="24" rx="6" fill="#c62828"/><path d="M68,84 L92,84" stroke="#d97706" stroke-width="6" stroke-dasharray="6 4"/><line x1="20" y1="108" x2="140" y2="108" stroke="#475569" stroke-width="4"/>`) },
-        redBlink: { caption: "Sinal Luminoso Vermelho Intermitente", src: makeSvgDataUrl(`<rect x="46" y="14" width="68" height="132" rx="16" fill="#1f2937"/><circle cx="80" cy="50" r="20" fill="#ef4444"/><circle cx="80" cy="112" r="18" fill="#4b5563"/>`) },
-        yellowBlink: { caption: "Sinal Luminoso Amarelo Intermitente", src: makeSvgDataUrl(`<rect x="46" y="14" width="68" height="132" rx="16" fill="#1f2937"/><circle cx="80" cy="50" r="18" fill="#4b5563"/><circle cx="80" cy="80" r="20" fill="#facc15"/><circle cx="80" cy="112" r="18" fill="#4b5563"/>`) },
-        overtake: { caption: "Manobra de Ultrapassagem", src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#374151"/><line x1="80" y1="22" x2="80" y2="138" stroke="#fff" stroke-width="6" stroke-dasharray="14 10"/><rect x="44" y="84" width="22" height="36" rx="4" fill="#9ca3af"/><path d="M104,120 L104,48" stroke="#22c55e" stroke-width="8" stroke-linecap="round"/><polygon points="104,32 92,52 116,52" fill="#22c55e"/>`) },
-        rain: { caption: "Chuva Intensa / Piso Escorregadio", src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="4"/><path d="M44,66 Q44,44 66,44 Q74,28 96,32 Q118,36 116,62 Q126,68 120,78 L46,78 Q36,74 44,66 Z" fill="#64748b"/><line x1="56" y1="92" x2="48" y2="122" stroke="#0f52ba" stroke-width="6" stroke-linecap="round"/><line x1="82" y1="92" x2="74" y2="122" stroke="#0f52ba" stroke-width="6" stroke-linecap="round"/><line x1="108" y1="92" x2="100" y2="122" stroke="#0f52ba" stroke-width="6" stroke-linecap="round"/>`) },
-        crosswalk: { caption: "Passagem de Peões", src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#374151"/><rect x="28" y="34" width="104" height="14" rx="3" fill="#fff"/><rect x="28" y="60" width="104" height="14" rx="3" fill="#fff"/><rect x="28" y="86" width="104" height="14" rx="3" fill="#fff"/><rect x="28" y="112" width="104" height="14" rx="3" fill="#fff"/>`) },
-        phone: { caption: "Proibido Usar Telemóvel Sem Mãos-Livres", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><rect x="58" y="42" width="44" height="76" rx="8" fill="#1f2937"/><line x1="34" y1="34" x2="126" y2="126" stroke="#c62828" stroke-width="12" stroke-linecap="round"/>`) },
-        alcohol: { caption: "Condução Sob Efeito de Álcool", src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><polygon points="62,48 98,48 80,82" fill="#d97706"/><line x1="80" y1="82" x2="80" y2="112" stroke="#1f2937" stroke-width="6"/><line x1="66" y1="112" x2="94" y2="112" stroke="#1f2937" stroke-width="6"/><line x1="34" y1="34" x2="126" y2="126" stroke="#c62828" stroke-width="12" stroke-linecap="round"/>`) }
+        // REGULAMENTAÇÃO / PRIORIDADE E PROIBIÇÃO
+        stop: {
+            cat: "Regulamentação",
+            caption: "Paragem Obrigatória (STOP)",
+            desc: "Obriga a parar completamente antes da linha de paragem e ceder passagem a todos os veículos.",
+            src: makeSvgDataUrl(`<polygon points="48,14 112,14 146,48 146,112 112,146 48,146 14,112 14,48" fill="#c62828" stroke="#fff" stroke-width="5"/><text x="80" y="94" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-weight="900" font-size="38">STOP</text>`)
+        },
+        yield: {
+            cat: "Regulamentação",
+            caption: "Cedência de Passagem",
+            desc: "Obriga a abrandar e ceder passagem aos veículos que transitam na via em que vai entrar.",
+            src: makeSvgDataUrl(`<polygon points="16,24 144,24 80,140" fill="#fff" stroke="#c62828" stroke-width="14" stroke-linejoin="round"/>`)
+        },
+        priorityRoad: {
+            cat: "Regulamentação",
+            caption: "Via com Prioridade",
+            desc: "Indica aos condutores que circulam numa via com prioridade nos sucessivos cruzamentos.",
+            src: makeSvgDataUrl(`<polygon points="80,12 148,80 80,148 12,80" fill="#fff" stroke="#111827" stroke-width="4"/><polygon points="80,32 128,80 80,128 32,80" fill="#facc15" stroke="#111827" stroke-width="3"/>`)
+        },
+        noEntry: {
+            cat: "Regulamentação",
+            caption: "Sentido Proibido",
+            desc: "Proíbe a entrada de todos os veículos no sentido para o qual o sinal está orientado.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#c62828"/><rect x="30" y="68" width="100" height="24" rx="4" fill="#fff"/>`)
+        },
+        noVehicles: {
+            cat: "Regulamentação",
+            caption: "Trânsito Proibido",
+            desc: "Proíbe o trânsito de todos os veículos em ambos os sentidos.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="16"/>`)
+        },
+        noLeftTurn: {
+            cat: "Regulamentação",
+            caption: "Proibição de Virar à Esquerda",
+            desc: "Proíbe a mudança de direção para a esquerda na próxima interseção.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><path d="M98,118 L98,74 L58,74" fill="none" stroke="#111827" stroke-width="11" stroke-linecap="round"/><polygon points="44,74 64,60 64,88" fill="#111827"/><line x1="36" y1="36" x2="124" y2="124" stroke="#c62828" stroke-width="12"/>`)
+        },
+        noUTurn: {
+            cat: "Regulamentação",
+            caption: "Proibição de Inversão de Marcha",
+            desc: "Proíbe efetuar a manobra de inversão do sentido de marcha.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><path d="M98,116 L98,66 A18,18 0 0,0 62,66 L62,102" fill="none" stroke="#111827" stroke-width="10" stroke-linecap="round"/><polygon points="62,116 50,98 74,98" fill="#111827"/><line x1="36" y1="36" x2="124" y2="124" stroke="#c62828" stroke-width="12"/>`)
+        },
+        noOvertake: {
+            cat: "Regulamentação",
+            caption: "Proibição de Ultrapassar",
+            desc: "Proíbe ultrapassar veículos automóveis que não sejam velocípedes ou motociclos sem carro.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><rect x="44" y="60" width="28" height="44" rx="6" fill="#111827"/><rect x="88" y="60" width="28" height="44" rx="6" fill="#c62828"/>`)
+        },
+        noHorn: {
+            cat: "Regulamentação",
+            caption: "Proibição de Sinais Sonoros",
+            desc: "Proíbe o uso de buzina ou avisadores sonoros, salvo em caso de perigo iminente.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><path d="M46,84 L74,84 L106,64 L106,104 L74,84 Z" fill="#111827"/><line x1="36" y1="36" x2="124" y2="124" stroke="#c62828" stroke-width="12"/>`)
+        },
+        maxHeight: {
+            cat: "Regulamentação",
+            caption: "Trânsito Proibido a Altura > 3,5m",
+            desc: "Proíbe a passagem a veículos cuja altura total, incluindo a carga, exceda 3,5 metros.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><polygon points="80,22 68,36 92,36" fill="#111827"/><polygon points="80,138 68,124 92,124" fill="#111827"/><text x="80" y="92" text-anchor="middle" fill="#111827" font-family="Arial,sans-serif" font-weight="900" font-size="34">3,5m</text>`)
+        },
+        maxWeight: {
+            cat: "Regulamentação",
+            caption: "Trânsito Proibido a Peso > 5,5t",
+            desc: "Proíbe a circulação a veículos ou conjunto de veículos com peso total superior a 5,5 toneladas.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><text x="80" y="93" text-anchor="middle" fill="#111827" font-family="Arial,sans-serif" font-weight="900" font-size="36">5,5t</text>`)
+        },
+        speed60: {
+            cat: "Regulamentação",
+            caption: "Velocidade Máxima (60 km/h)",
+            desc: "Proíbe circular a velocidade superior a 60 km/h a partir do local onde está colocado.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><text x="80" y="96" text-anchor="middle" fill="#111827" font-family="Arial,sans-serif" font-weight="900" font-size="48">60</text>`)
+        },
+        speed100: {
+            cat: "Regulamentação",
+            caption: "Velocidade Máxima (100 km/h)",
+            desc: "Proíbe circular a velocidade superior a 100 km/h nesse troço da via.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><text x="80" y="94" text-anchor="middle" fill="#111827" font-family="Arial,sans-serif" font-weight="900" font-size="40">100</text>`)
+        },
+        noParking: {
+            cat: "Regulamentação",
+            caption: "Estacionamento Proibido",
+            desc: "Proíbe o estacionamento de veículos, permitindo apenas paragem breve para embarque/desembarque.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#0f52ba" stroke="#c62828" stroke-width="14"/><line x1="36" y1="36" x2="124" y2="124" stroke="#c62828" stroke-width="14"/>`)
+        },
+        noStopPark: {
+            cat: "Regulamentação",
+            caption: "Paragem e Estacionamento Proibidos",
+            desc: "Proíbe tanto o estacionamento como qualquer paragem rápida do veículo.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#0f52ba" stroke="#c62828" stroke-width="14"/><line x1="36" y1="36" x2="124" y2="124" stroke="#c62828" stroke-width="14"/><line x1="124" y1="36" x2="36" y2="124" stroke="#c62828" stroke-width="14"/>`)
+        },
+        endProhibitions: {
+            cat: "Regulamentação",
+            caption: "Fim de Todas as Proibições",
+            desc: "Indica o local a partir do qual cessam todas as proibições anteriormente impostas a veículos em movimento.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#111827" stroke-width="6"/><line x1="36" y1="124" x2="124" y2="36" stroke="#111827" stroke-width="14"/>`)
+        },
+
+        // PERIGO
+        curveLeft: {
+            cat: "Perigo",
+            caption: "Curva Perigosa à Esquerda",
+            desc: "Alerta para a aproximação de uma curva acentuada para a esquerda; reduza a velocidade.",
+            src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><path d="M94,120 L94,88 Q94,70 72,70 L60,70" fill="none" stroke="#111827" stroke-width="10" stroke-linecap="round"/><polygon points="48,70 66,58 66,82" fill="#111827"/>`)
+        },
+        bump: {
+            cat: "Perigo",
+            caption: "Lomba ou Lomba Redutora",
+            desc: "Avisa sobre a existência de uma elevação transversal no pavimento.",
+            src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><path d="M34,116 L60,116 Q80,82 100,116 L126,116" fill="none" stroke="#111827" stroke-width="10" stroke-linecap="round"/>`)
+        },
+        slippery: {
+            cat: "Perigo",
+            caption: "Pavimento Escorregadio",
+            desc: "Alerta para troço de via cujo pavimento pode tornar-se escorregadio; evite travagens bruscas.",
+            src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><rect x="64" y="54" width="32" height="20" rx="4" fill="#111827"/><path d="M62,84 Q54,98 66,110 Q76,120 64,128 M98,84 Q90,98 102,110 Q112,120 100,128" fill="none" stroke="#111827" stroke-width="5"/>`)
+        },
+        schoolZone: {
+            cat: "Perigo",
+            caption: "Travessia de Crianças / Escola",
+            desc: "Aproximação de local frequentado por crianças (escola, parque infantil); redobre a atenção.",
+            src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><circle cx="72" cy="64" r="9" fill="#111827"/><path d="M72,74 L72,102 L60,122 M72,102 L84,122 M58,86 L86,86" stroke="#111827" stroke-width="7" stroke-linecap="round"/>`)
+        },
+        pedestrianDanger: {
+            cat: "Perigo",
+            caption: "Passagem de Peões à Frente",
+            desc: "Sinaliza a aproximação de uma travessia de peões; prepare-se para parar se necessário.",
+            src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><circle cx="80" cy="60" r="8" fill="#111827"/><path d="M80,70 L80,96 L68,116 M80,96 L92,116 M66,82 L94,82" stroke="#111827" stroke-width="6" stroke-linecap="round"/><line x1="42" y1="122" x2="118" y2="122" stroke="#111827" stroke-width="5" stroke-dasharray="10 6"/>`)
+        },
+        twoWayTraffic: {
+            cat: "Perigo",
+            caption: "Trânsito nos Dois Sentidos",
+            desc: "Avisa que a via passa a ter circulação em ambos os sentidos.",
+            src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><line x1="66" y1="116" x2="66" y2="66" stroke="#111827" stroke-width="7"/><polygon points="66,52 56,68 76,68" fill="#111827"/><line x1="94" y1="56" x2="94" y2="106" stroke="#111827" stroke-width="7"/><polygon points="94,120 84,104 104,104" fill="#111827"/>`)
+        },
+        trafficLightsAhead: {
+            cat: "Perigo",
+            caption: "Sinalização Luminosa à Frente",
+            desc: "Alerta para a aproximação de um cruzamento ou passagem regulada por semáforos.",
+            src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><rect x="68" y="54" width="24" height="68" rx="6" fill="#111827"/><circle cx="80" cy="68" r="7" fill="#ef4444"/><circle cx="80" cy="88" r="7" fill="#facc15"/><circle cx="80" cy="108" r="7" fill="#22c55e"/>`)
+        },
+        accident: {
+            cat: "Perigo",
+            caption: "Outros Perigos / Atenção",
+            desc: "Indica a aproximação de um perigo diferente dos restantes sinais triangulares.",
+            src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#fff" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><rect x="74" y="56" width="12" height="44" rx="4" fill="#111827"/><circle cx="80" cy="116" r="7" fill="#111827"/>`)
+        },
+
+        // OBRIGAÇÃO
+        mandatoryLeft: {
+            cat: "Obrigação",
+            caption: "Sentido Obrigatório à Esquerda",
+            desc: "Obriga os condutores a seguir exclusivamente no sentido indicado pela seta (esquerda).",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><line x1="124" y1="80" x2="48" y2="80" stroke="#fff" stroke-width="14" stroke-linecap="round"/><polygon points="30,80 58,58 58,102" fill="#fff"/>`)
+        },
+        mandatoryStraight: {
+            cat: "Obrigação",
+            caption: "Sentido Obrigatório em Frente",
+            desc: "Obriga a seguir exclusivamente em frente na próxima interseção.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><line x1="80" y1="124" x2="80" y2="48" stroke="#fff" stroke-width="14" stroke-linecap="round"/><polygon points="80,30 58,58 102,58" fill="#fff"/>`)
+        },
+        keepLeft: {
+            cat: "Obrigação",
+            caption: "Contornar pela Esquerda",
+            desc: "Obriga a contornar a placa, refúgio ou obstáculo pelo lado esquerdo (regra MZ).",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><line x1="112" y1="48" x2="54" y2="106" stroke="#fff" stroke-width="14" stroke-linecap="round"/><polygon points="42,118 46,88 72,114" fill="#fff"/>`)
+        },
+        roundabout: {
+            cat: "Obrigação",
+            caption: "Interseção de Sentido Giratório",
+            desc: "Obriga a circular no sentido giratório indicado pelas setas; cede-se passagem a quem já está dentro.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><circle cx="80" cy="80" r="34" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="155 45"/><polygon points="118,54 128,78 104,74" fill="#fff"/>`)
+        },
+        minSpeed40: {
+            cat: "Obrigação",
+            caption: "Velocidade Mínima Obrigatória (40 km/h)",
+            desc: "Obriga a circular a velocidade não inferior a 40 km/h em condições normais de trânsito.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><text x="80" y="96" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-weight="900" font-size="48">40</text>`)
+        },
+        belt: {
+            cat: "Obrigação",
+            caption: "Uso Obrigatório de Cinto",
+            desc: "Recorda a obrigatoriedade do uso do cinto de segurança para todos os ocupantes.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="66" fill="#0f52ba"/><circle cx="72" cy="46" r="14" fill="#fff"/><path d="M44,122 Q72,74 104,122" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><line x1="38" y1="54" x2="122" y2="118" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>`)
+        },
+
+        // INDICAÇÃO
+        parkingInfo: {
+            cat: "Indicação",
+            caption: "Estacionamento Autorizado",
+            desc: "Indica o local onde o estacionamento de veículos é autorizado.",
+            src: makeSvgDataUrl(`<rect x="16" y="16" width="128" height="128" rx="14" fill="#0f52ba"/><text x="80" y="112" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-weight="900" font-size="94">P</text>`)
+        },
+        hospitalInfo: {
+            cat: "Indicação",
+            caption: "Hospital / Pronto-Socorro",
+            desc: "Indica proximidade de unidade hospitalar; evite ruídos desnecessários.",
+            src: makeSvgDataUrl(`<rect x="16" y="16" width="128" height="128" rx="14" fill="#0f52ba"/><rect x="68" y="34" width="24" height="52" fill="#ef4444"/><rect x="54" y="48" width="52" height="24" fill="#ef4444"/><text x="80" y="128" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-weight="900" font-size="34">H</text>`)
+        },
+        deadEnd: {
+            cat: "Indicação",
+            caption: "Via Sem Saída",
+            desc: "Indica que a via não tem saída para veículos.",
+            src: makeSvgDataUrl(`<rect x="16" y="16" width="128" height="128" rx="14" fill="#0f52ba"/><rect x="70" y="54" width="20" height="72" fill="#fff"/><rect x="46" y="42" width="68" height="18" fill="#ef4444"/>`)
+        },
+        oneWayInfo: {
+            cat: "Indicação",
+            caption: "Trânsito de Sentido Único",
+            desc: "Indica uma faixa de rodagem na qual o trânsito se faz apenas no sentido da seta.",
+            src: makeSvgDataUrl(`<rect x="16" y="16" width="128" height="128" rx="14" fill="#0f52ba"/><line x1="80" y1="122" x2="80" y2="54" stroke="#fff" stroke-width="16" stroke-linecap="round"/><polygon points="80,34 54,64 106,64" fill="#fff"/>`)
+        },
+
+        // TEMPORÁRIOS / OBRAS E MARCAS
+        roadworks: {
+            cat: "Temporários",
+            caption: "Obras na Via (Temporário)",
+            desc: "Sinal de fundo amarelo indicando trabalhos na faixa de rodagem; reduza a velocidade.",
+            src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#facc15" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><circle cx="72" cy="64" r="8" fill="#111827"/><path d="M72,74 L64,104 L92,118 M68,86 L94,96" stroke="#111827" stroke-width="7" stroke-linecap="round"/><polygon points="88,120 112,120 100,104" fill="#111827"/>`)
+        },
+        narrowRoadTemp: {
+            cat: "Temporários",
+            caption: "Estreitamento Temporário da Via",
+            desc: "Sinal temporário amarelo alertando para redução da largura da faixa de rodagem.",
+            src: makeSvgDataUrl(`<polygon points="80,16 148,136 12,136" fill="#facc15" stroke="#c62828" stroke-width="10" stroke-linejoin="round"/><path d="M56,120 L56,92 L68,74 L68,54 M104,120 L104,92 L92,74 L92,54" fill="none" stroke="#111827" stroke-width="8" stroke-linecap="round"/>`)
+        },
+        solidLine: {
+            cat: "Temporários",
+            caption: "Marca Longitudinal Contínua",
+            desc: "Proíbe ao condutor pisá-la ou transpô-la para efetuar ultrapassagens ou inversão.",
+            src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#374151"/><line x1="80" y1="22" x2="80" y2="138" stroke="#fff" stroke-width="10"/><line x1="124" y1="120" x2="124" y2="42" stroke="#93c5fd" stroke-width="8" stroke-linecap="round"/><polygon points="124,28 114,46 134,46" fill="#93c5fd"/>`)
+        },
+        crosswalk: {
+            cat: "Temporários",
+            caption: "Marca de Passagem de Peões",
+            desc: "Passadeira pintada no pavimento; os peões têm prioridade ao iniciar a travessia.",
+            src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#374151"/><rect x="28" y="34" width="104" height="14" rx="3" fill="#fff"/><rect x="28" y="60" width="104" height="14" rx="3" fill="#fff"/><rect x="28" y="86" width="104" height="14" rx="3" fill="#fff"/><rect x="28" y="112" width="104" height="14" rx="3" fill="#fff"/>`)
+        },
+        redBlink: {
+            cat: "Temporários",
+            caption: "Luz Vermelha Intermitente",
+            desc: "Impõe paragem obrigatória antes de avançar (passagens de nível, pontes móveis, emergência).",
+            src: makeSvgDataUrl(`<rect x="46" y="14" width="68" height="132" rx="16" fill="#1f2937"/><circle cx="80" cy="50" r="20" fill="#ef4444"/><circle cx="80" cy="112" r="18" fill="#4b5563"/>`)
+        },
+        yellowBlink: {
+            cat: "Temporários",
+            caption: "Luz Amarela Intermitente",
+            desc: "Autoriza passar com precaução especial, aplicando-se as regras gerais de prioridade.",
+            src: makeSvgDataUrl(`<rect x="46" y="14" width="68" height="132" rx="16" fill="#1f2937"/><circle cx="80" cy="50" r="18" fill="#4b5563"/><circle cx="80" cy="80" r="20" fill="#facc15"/><circle cx="80" cy="112" r="18" fill="#4b5563"/>`)
+        },
+        distance: {
+            cat: "Temporários",
+            caption: "Distância de Segurança",
+            desc: "Manter espaço livre suficiente para travar com segurança em caso de paragem súbita.",
+            src: makeSvgDataUrl(`<rect x="14" y="28" width="132" height="104" rx="14" fill="#e2e8f0"/><rect x="24" y="72" width="40" height="24" rx="6" fill="#0f52ba"/><rect x="96" y="72" width="40" height="24" rx="6" fill="#c62828"/><path d="M68,84 L92,84" stroke="#d97706" stroke-width="6" stroke-dasharray="6 4"/><line x1="20" y1="108" x2="140" y2="108" stroke="#475569" stroke-width="4"/>`)
+        },
+        overtake: {
+            cat: "Temporários",
+            caption: "Manobra de Ultrapassagem",
+            desc: "Em Moçambique (mão esquerda), ultrapassa-se pela direita, salvo exceções legais.",
+            src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#374151"/><line x1="80" y1="22" x2="80" y2="138" stroke="#fff" stroke-width="6" stroke-dasharray="14 10"/><rect x="44" y="84" width="22" height="36" rx="4" fill="#9ca3af"/><path d="M104,120 L104,48" stroke="#22c55e" stroke-width="8" stroke-linecap="round"/><polygon points="104,32 92,52 116,52" fill="#22c55e"/>`)
+        },
+        rain: {
+            cat: "Temporários",
+            caption: "Chuva Intensa / Piso Molhado",
+            desc: "Reduzir a velocidade, acender médios e aumentar a distância de segurança.",
+            src: makeSvgDataUrl(`<rect x="14" y="14" width="132" height="132" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="4"/><path d="M44,66 Q44,44 66,44 Q74,28 96,32 Q118,36 116,62 Q126,68 120,78 L46,78 Q36,74 44,66 Z" fill="#64748b"/><line x1="56" y1="92" x2="48" y2="122" stroke="#0f52ba" stroke-width="6" stroke-linecap="round"/><line x1="82" y1="92" x2="74" y2="122" stroke="#0f52ba" stroke-width="6" stroke-linecap="round"/><line x1="108" y1="92" x2="100" y2="122" stroke="#0f52ba" stroke-width="6" stroke-linecap="round"/>`)
+        },
+        phone: {
+            cat: "Regulamentação",
+            caption: "Proibido Telemóvel Manual",
+            desc: "Proíbe o manuseamento de telemóvel durante a marcha sem sistema mãos-livres.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><rect x="58" y="42" width="44" height="76" rx="8" fill="#1f2937"/><line x1="34" y1="34" x2="126" y2="126" stroke="#c62828" stroke-width="12" stroke-linecap="round"/>`)
+        },
+        alcohol: {
+            cat: "Regulamentação",
+            caption: "Proibição de Condução sob Álcool",
+            desc: "Conduzir sob influência de álcool reduz reflexos e constitui infração grave.",
+            src: makeSvgDataUrl(`<circle cx="80" cy="80" r="64" fill="#fff" stroke="#c62828" stroke-width="14"/><polygon points="62,48 98,48 80,82" fill="#d97706"/><line x1="80" y1="82" x2="80" y2="112" stroke="#1f2937" stroke-width="6"/><line x1="66" y1="112" x2="94" y2="112" stroke="#1f2937" stroke-width="6"/><line x1="34" y1="34" x2="126" y2="126" stroke="#c62828" stroke-width="12" stroke-linecap="round"/>`)
+        }
     };
 
     const questionPool = [
@@ -420,20 +743,28 @@
         { q: "Sinal luminoso amarelo intermitente num cruzamento significa:", opts: ["Paragem obrigatória", "Atenção e precaução especial, aplicando-se as regras gerais de prioridade", "Via totalmente livre"], ans: 1, sign: "yellowBlink", rule: "Autoriza a passagem com cautela especial, respeitando a sinalização ou prioridade." },
         { q: "Conduzir sob influência de álcool implica:", opts: ["Aumento dos reflexos", "Diminuição da atenção, aumento do tempo de reação e sanção legal", "Apenas advertência verbal em qualquer caso"], ans: 1, sign: "alcohol", rule: "O álcool compromete a coordenação motora e é infração grave." },
         { q: "Em vias fora das localidades com limite sinalizado a 100 km/h, este valor representa:", opts: ["A velocidade mínima obrigatória", "A velocidade máxima permitida em boas condições", "A velocidade recomendada apenas à noite"], ans: 1, sign: "speed100", rule: "Nenhum veículo pode exceder os 100 km/h naquele troço." },
-        { q: "Em cruzamentos sem qualquer sinalização em Moçambique, quem tem prioridade de passagem?", opts: ["Quem circula na via mais larga", "Os veículos que se apresentem pela esquerda", "Quem buzinar primeiro"], ans: 1, sign: "yield", rule: "Em Moçambique (circulação pela esquerda), a regra geral em cruzamentos não sinalizados é ceder à esquerda." },
-        { q: "Antes de iniciar uma ultrapassagem, o condutor deve certificar-se de que:", opts: ["Existe visibilidade suficiente, espaço livre e ninguém iniciou a mesma manobra atrás", "O veículo da frente está a mais de 80 km/h", "É de noite para usar máximos"], ans: 0, sign: "overtake", rule: "É obrigatório verificar espelhos, ângulo morto, sinalizar e garantir faixa livre." },
-        { q: "A distância de travagem aumenta significativamente quando:", opts: ["Os pneus têm bom piso", "O pavimento está molhado ou os pneus estão gastos", "O veículo circula a baixa velocidade"], ans: 1, sign: "rain", rule: "Piso molhado e pneus desgastados reduzem o atrito e alongam a travagem." },
-        { q: "Em caso de avaria na estrada, o triângulo de pré-sinalização deve ser colocado:", opts: ["A pelo menos 30 metros atrás do veículo, visível a 100 metros", "Encostado ao para-choques traseiro", "Apenas dentro das localidades"], ans: 0, sign: "accident", rule: "Deve alertar atempadamente os restantes condutores antes do obstáculo." }
+        { q: "O sinal losangular amarelo com borda branca indica:", opts: ["Fim de via com prioridade", "Via com prioridade nos cruzamentos seguintes", "Estacionamento reservado"], ans: 1, sign: "priorityRoad", rule: "Confere prioridade de passagem nos cruzamentos enquanto não surgir sinal de fim de prioridade." },
+        { q: "Este sinal circular com 3,5m proíbe a passagem de veículos:", opts: ["Com largura superior a 3,5m", "Com altura total (incluindo carga) superior a 3,5m", "Com comprimento superior a 3,5m"], ans: 1, sign: "maxHeight", rule: "Indica altura máxima autorizada (túneis, pontes, viadutos)." },
+        { q: "Este sinal circular com 5,5t indica proibição de trânsito a veículos com:", opts: ["Peso total superior a 5,5 toneladas", "Tara inferior a 5,5 toneladas", "Mais de 5 passageiros"], ans: 0, sign: "maxWeight", rule: "Proíbe o trânsito a veículos cuja massa total ultrapasse 5,5 toneladas." },
+        { q: "O sinal circular branco cortado por uma faixa preta diagonal significa:", opts: ["Sentido proibido", "Fim de todas as proibições anteriormente impostas", "Estrada fechada por obras"], ans: 1, sign: "endProhibitions", rule: "Marca o término das limitações impostas previamente aos veículos em marcha." },
+        { q: "Perante o sinal circular azul com seta oblíqua para baixo à esquerda, o condutor deve:", opts: ["Estacionar à esquerda", "Contornar o obstáculo ou placa pelo lado esquerdo", "Inverter a marcha"], ans: 1, sign: "keepLeft", rule: "Sinal de obrigação que impõe contornar o refúgio ou obstáculo pela esquerda." },
+        { q: "O sinal circular azul com o número 40 indica:", opts: ["Velocidade máxima de 40 km/h", "Velocidade mínima obrigatória de 40 km/h", "Distância de 40 metros"], ans: 1, sign: "minSpeed40", rule: "Os condutores não devem circular abaixo de 40 km/h em condições normais." },
+        { q: "O sinal triangular com fundo amarelo e símbolo de trabalhador indica:", opts: ["Passagem de peões", "Obras na faixa de rodagem (sinalização temporária)", "Zona desportiva"], ans: 1, sign: "roadworks", rule: "Os sinais temporários de fundo amarelo prevalecem sobre a sinalização permanente." },
+        { q: "O sinal quadrado azul com a letra H branca e cruz vermelha indica:", opts: ["Hotel", "Hospital ou posto de socorros", "Heliporto"], ans: 1, sign: "hospitalInfo", rule: "Sinal de informação que assinala estabelecimento hospitalar." },
+        { q: "O sinal quadrado azul com uma barra vertical branca cortada por traço vermelho no topo indica:", opts: ["Autoestrada", "Via sem saída", "Paragem de autocarro"], ans: 1, sign: "deadEnd", rule: "Informa que a rua não possui saída para o trânsito automóvel." },
+        { q: "O sinal triangular de perigo com duas setas verticais em sentidos opostos avisa que:", opts: ["A via passa a ter trânsito nos dois sentidos", "É proibido ultrapassar pesados", "Existe uma lomba à frente"], ans: 0, sign: "twoWayTraffic", rule: "Alerta que o troço seguinte deixa de ser de sentido único." },
+        { q: "O sinal circular com uma buzina cortada por um traço vermelho significa:", opts: ["Obrigatório buzinar nas curvas", "Proibição de produzir sinais sonoros", "Zona de silêncio apenas à noite"], ans: 1, sign: "noHorn", rule: "Proíbe o uso de sinais sonoros, exceto para evitar acidente iminente." },
+        { q: "Em cruzamentos sem qualquer sinalização em Moçambique, quem tem prioridade de passagem?", opts: ["Quem circula na via mais larga", "Os veículos que se apresentem pela esquerda", "Quem buzinar primeiro"], ans: 1, sign: "yield", rule: "Em Moçambique (circulação pela esquerda), a regra geral em cruzamentos não sinalizados é ceder à esquerda." }
     ];
 
     const highwayCode = [
         { title: "Circulação pela Esquerda (MZ)", text: "Em Moçambique, o trânsito faz-se pela esquerda. Em cruzamentos sem sinalização, aplica-se a cedência conforme a regra local (esquerda), salvo sinalização em contrário." },
+        { title: "Hierarquia da Sinalização", text: "1.º Ordens dos agentes reguladores; 2.º Sinalização temporária (fundo amarelo); 3.º Sinalização luminosa; 4.º Sinais verticais; 5.º Marcas rodoviárias; 6.º Regras gerais." },
         { title: "Prioridade de Passagem", text: "Cede-se passagem aos veículos que saem de caminhos particulares, aos que já circulam na rotunda e aos veículos de emergência em marcha urgente." },
         { title: "Velocidades e Limites", text: "Respeite sempre os limites impostos pela sinalização vertical (ex.: 60 km/h urbano de referência, 100 km/h em troços sinalizados). Em chuva ou nevoeiro, reduza." },
         { title: "Distância de Segurança", text: "Mantenha distância suficiente para evitar colisões traseiras, aumentando-a em piso molhado, poeirento ou com lama." },
-        { title: "Ultrapassagens", text: "Só ultrapasse quando houver visibilidade, espaço suficiente e ausência de proibição (linha contínua, lombas sem visibilidade, passagens de peões)." },
+        { title: "Ultrapassagens", text: "Só ultrapasse pela direita quando houver visibilidade, espaço suficiente e ausência de proibição (linha contínua, lombas sem visibilidade, passagens de peões)." },
         { title: "Álcool e Substâncias", text: "É proibido conduzir sob influência de álcool ou substâncias psicotrópicas. A condução defensiva exige reflexos intactos." },
-        { title: "Iluminação e Sinalização", text: "Utilize luzes de cruzamento (médios) ao anoitecer, em túneis e com má visibilidade. Sinalize manobras com antecedência." },
         { title: "Documentação e Deveres", text: "Porte carta de condução válida, documentos do veículo e triângulo/colete refletor em boas condições." }
     ];
 
@@ -441,13 +772,14 @@
         const examNumber = idx + 1;
         const qs = [];
         for (let i = 0; i < QUESTIONS_PER_EXAM; i++) {
-            const base = questionPool[(idx * 5 + i) % questionPool.length];
+            const base = questionPool[(idx * 7 + i) % questionPool.length];
             qs.push({ question: `${i + 1}. ${base.q}`, options: base.opts, answer: base.ans, sign: base.sign, rule: base.rule });
         }
         return { number: examNumber, questions: qs };
     });
 
     let pendingExamNumber = null, activeExam = null, currentQ = 0, answers = [], timeLeft = EXAM_DURATION_SECONDS, timerId = null;
+    let activeSignCategory = "Todos";
 
     function normalizePhone(phone) { return (phone || "").replace(/\D/g, ""); }
 
@@ -497,6 +829,36 @@
             `;
             grid.appendChild(tile);
         });
+    }
+
+    function renderSignsCatalog() {
+        const categories = ["Todos", "Regulamentação", "Perigo", "Obrigação", "Indicação", "Temporários"];
+        const tabsEl = document.getElementById("sign-category-tabs");
+        tabsEl.innerHTML = categories.map(cat => `
+            <button class="tab-btn ${activeSignCategory === cat ? "active" : ""}" onclick="setSignCategory('${cat}')">${cat}</button>
+        `).join("");
+
+        const term = (document.getElementById("sign-search").value || "").toLowerCase().trim();
+        const grid = document.getElementById("signs-catalog-grid");
+        const list = Object.values(SIGNS).filter(s => {
+            const matchCat = activeSignCategory === "Todos" || s.cat === activeSignCategory;
+            const matchText = s.caption.toLowerCase().includes(term) || s.desc.toLowerCase().includes(term) || s.cat.toLowerCase().includes(term);
+            return matchCat && matchText;
+        });
+
+        grid.innerHTML = list.map(s => `
+            <div class="sign-card">
+                <span class="sign-cat-tag">${s.cat}</span>
+                <img src="${s.src}" alt="${s.caption}">
+                <h4>${s.caption}</h4>
+                <p>${s.desc}</p>
+            </div>
+        `).join("") || `<p style="color:var(--muted); grid-column:1/-1;">Nenhum sinal encontrado para "${term}".</p>`;
+    }
+
+    function setSignCategory(cat) {
+        activeSignCategory = cat;
+        renderSignsCatalog();
     }
 
     function openEmolaModal(examNumber) {
@@ -630,7 +992,7 @@
         const signData = q.sign ? SIGNS[q.sign] : null;
         if (signData) {
             document.getElementById("sign-img").src = signData.src;
-            document.getElementById("sign-caption").textContent = signData.caption;
+            document.getElementById("sign-caption").textContent = `Sinal de ${signData.cat}`;
             signBox.classList.remove("hidden");
         } else {
             signBox.classList.add("hidden");
@@ -666,7 +1028,7 @@
                 <div class="review-item ${isOk ? "ok" : "err"}">
                     ${signData ? `<img src="${signData.src}" alt="${signData.caption}">` : ""}
                     <div>
-                        <strong>${q.question}</strong><br>
+                        <strong>${q.question}</strong> ${signData ? `<span style="font-size:0.8rem; color:var(--primary);">(${signData.caption})</span>` : ""}<br>
                         <span style="font-size:0.9rem;">Sua resposta: ${answers[i] !== null ? q.options[answers[i]] : "Não respondida"}</span><br>
                         <span style="font-size:0.9rem; color:var(--success);">Correta: ${q.options[q.answer]}</span><br>
                         <span style="font-size:0.85rem; color:var(--muted);">Regra: ${q.rule}</span>
@@ -735,6 +1097,7 @@
     }
 
     renderLobby();
+    renderSignsCatalog();
     renderHighwayCode();
 </script>
 </body>
